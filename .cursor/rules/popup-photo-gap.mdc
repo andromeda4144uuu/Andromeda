@@ -1,0 +1,32 @@
+---
+description: Фотографии в поп-апах стоят стык в стык, промежуток 0
+alwaysApply: true
+---
+
+# Стык фотографий в поп-апе
+
+Во всех поп-апах кадры стоят вертикально стык в стык. Пустого промежутка быть не должно: тёмный фон поп-апа не должен проступать линией между кадрами.
+
+Не добавляй `gap`, `padding` или пустую строку между `<img>`. Единственный отступ — `margin-bottom: -1px` у каждого кадра, кроме последнего: без этого нахлёста дробная высота кадра оставляет волосяную тёмную полоску. Анимация сдвига висит на колонке целиком, не на каждом `<img>`.
+
+```css
+.pb-popup-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.pb-popup-photo {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.pb-popup-photo:not(:last-child) {
+  margin-bottom: -1px;
+}
+```

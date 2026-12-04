@@ -1,0 +1,20 @@
+---
+description: Новые страницы используют общий фон сайта без чёрных полос
+alwaysApply: true
+---
+
+# Фон страницы
+
+У новой страницы сайта фон тот же, что на `/about`: точный ассет `public/about/background.webp`. Не перекрашивай, не регенерируй и не подменяй другим файлом.
+
+- `html`/`body` и лист — `#000`.
+- Фон full-bleed на всю ширину viewport (`max(100vw, artboard)`), `object-fit: cover`, `object-position: 29% top` — кольца сверху справа, bloom слева, bloom снизу справа. Без letterbox-полос по бокам; свечение плавно уходит в чёрный.
+- Не снижай opacity / mix-blend у ассета. Стык с футером — сплошной чёрный.
+
+```tsx
+<div className="about-bg" aria-hidden>
+  <div className="about-bg-frame">
+    <Image src="/about/background.webp" alt="" fill unoptimized className="about-bg-image" />
+  </div>
+</div>
+```
