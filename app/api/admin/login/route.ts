@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { authenticateAdmin } from "@/lib/admin-credentials";
+import { authenticateAdmin, loginConfiguration } from "@/lib/admin-credentials";
+import { hostMissingSettingsMessage } from "@/lib/admin-password";
 import { claimOwnerUserId } from "@/lib/admin-owner";
 import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/admin-session";
 import { gateViewer } from "@/lib/content-viewer";
@@ -28,6 +29,12 @@ export async function POST(request: Request) {
     const record = body.value as { username?: unknown; password?: unknown };
     username = typeof record.username === "string" ? record.username : "";
     password = typeof record.password === "string" ? record.password : "";
+  }
+
+  const configuration = await loginConfiguration();
+  if (!configuration.ok) {
+    console.error(`admin login: host is missing ${configuration.missing.join(", ")}`);
+    return noStore({ error: hostMissingSettingsMessage(configuration.missing) }, 503);
   }
 
   const actor = loginActorKey(request, username);

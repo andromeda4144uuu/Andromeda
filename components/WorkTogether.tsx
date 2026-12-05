@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { EditableText } from "@/components/EditableText";
 import { Reveal } from "@/components/Reveal";
-import { MailtoLink } from "@/components/site-bits";
+import { TogetherContactButton } from "@/components/TogetherContactButton";
 import { briefUrl } from "@/lib/content";
 
 const ART_WIDTH = 1737;
@@ -36,7 +36,7 @@ export function WorkTogether() {
           </span>
         </p>
         <div className="together-actions">
-          <MailtoLink className="together-button together-button--ghost" labelId="cta.contact" label="Связаться напрямую" />
+          <TogetherContactButton />
           <a className="together-button together-button--fill" href={briefUrl}>
             <EditableText id="cta.brief" fallback="Заполнить бриф" hanging={false} />
           </a>

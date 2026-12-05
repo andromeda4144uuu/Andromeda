@@ -2,7 +2,14 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { hasDatabase, sql } from "@/lib/db";
-import { hashPassword, hashUsername, verifyAdmin, verifyMaterial, type CredentialMaterial } from "@/lib/admin-password";
+import {
+  hashPassword,
+  hashUsername,
+  readLoginSecrets,
+  verifyAdmin,
+  verifyMaterial,
+  type CredentialMaterial,
+} from "@/lib/admin-password";
 import { rotateSessionSecret } from "@/lib/admin-session";
 
 type StoredCredentials = CredentialMaterial & { updatedAt: number };
@@ -113,6 +120,17 @@ export async function readStoredCredentials(): Promise<StoredCredentials | null>
   }
   const fromFile = await readFileStore();
   return newer(fromDb, fromFile);
+}
+
+/**
+ * Stored hashes count as configured. Otherwise the host must have the three
+ * admin secrets. Missing settings are not a wrong password.
+ */
+export async function loginConfiguration(): Promise<{ ok: true } | { ok: false; missing: string[] }> {
+  if (await readStoredCredentials()) return { ok: true };
+  const secrets = readLoginSecrets();
+  if (!secrets.ready) return { ok: false, missing: secrets.missing };
+  return { ok: true };
 }
 
 export async function authenticateAdmin(username: string, password: string) {

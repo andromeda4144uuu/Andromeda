@@ -2,6 +2,17 @@ import { scryptSync, timingSafeEqual, createHash, randomBytes } from "node:crypt
 
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 } as const;
 
+/**
+ * Username, salt, and scrypt hash committed with the first editor.
+ * The env-only build stopped reading them, so an upload rejected the real password.
+ * Used only when the host sets none of the three login variables.
+ * The password is not here. A code word was never committed.
+ */
+const COMMITTED_USERNAME = "Katherine_Goldststein";
+const COMMITTED_SALT = "6c2115c282512b1ee3aeaa57be281efa";
+const COMMITTED_HASH =
+  "fa2dda30d14de712240257051492a5a50d8d102f975ec26169c3e5c5a42a360d91b300a889f2920554cf764f44f2e2a2b39faf61937a85ee8c5cf34f857cb246";
+
 /** Local mock only. Never used when NODE_ENV is production, and never the real code word. */
 export const DEV_RESET_CODE = "dev-code-word";
 
@@ -116,28 +127,101 @@ export function verifyMaterial(username: string, password: string, material: Cre
   return nameOk && passwordOk;
 }
 
-function envMaterial(): CredentialMaterial | null {
+export type LoginSecrets =
+  | { ready: true; material: CredentialMaterial }
+  | { ready: false; missing: string[] };
+
+/**
+ * Env is read at request time (the route calls `connection()` first).
+ * A complete env triple wins, including on the Cursor host.
+ * If the host set none of the three, the committed hash is the login.
+ * A partial or undecodable env stays a missing setting and does not fall back.
+ */
+export function readLoginSecrets(): LoginSecrets {
   const username = dynamicEnv("ADMIN_USERNAME");
   const salt = dynamicEnv("ADMIN_PASSWORD_SALT");
   const hashHex = dynamicEnv("ADMIN_PASSWORD_HASH");
-  if (!username || !salt || !hashHex) return null;
-  if (!normalizeSalt(salt) || !decodePasswordHash(hashHex) || !normalizeSecret(username)) return null;
-  return { username, salt, hashHex };
+  const missing: string[] = [];
+  if (!username || !normalizeSecret(username)) missing.push("ADMIN_USERNAME");
+  if (!salt || !normalizeSalt(salt)) missing.push("ADMIN_PASSWORD_SALT");
+  if (!hashHex || !decodePasswordHash(hashHex)) missing.push("ADMIN_PASSWORD_HASH");
+  if (missing.length === 0 && username && salt && hashHex) {
+    return { ready: true, material: { username, salt, hashHex } };
+  }
+  if (
+    missing.length === 3 &&
+    normalizeSecret(COMMITTED_USERNAME) &&
+    normalizeSalt(COMMITTED_SALT) &&
+    decodePasswordHash(COMMITTED_HASH)
+  ) {
+    return {
+      ready: true,
+      material: { username: COMMITTED_USERNAME, salt: COMMITTED_SALT, hashHex: COMMITTED_HASH },
+    };
+  }
+  return { ready: false, missing };
+}
+
+function envMaterial(): CredentialMaterial | null {
+  const secrets = readLoginSecrets();
+  return secrets.ready ? secrets.material : null;
 }
 
 export function verifyAdmin(username: string, password: string) {
   return verifyMaterial(username, password, envMaterial());
 }
 
-export function verifyResetCode(code: string) {
+/** One name or several. The sentence names the host settings, never a secret value. */
+export function hostMissingSettingsMessage(names: readonly string[]) {
+  if (names.length <= 1) return `На хосте не задана настройка ${names[0] ?? ""}.`;
+  return `На хосте не заданы настройки: ${names.join(", ")}.`;
+}
+
+export type ResetCodeCheck = "accepted" | "rejected" | "missing";
+
+/**
+ * Production without `ADMIN_RESET_CODE` is `missing`, not a wrong word.
+ * No code word was committed, so an upload cannot invent one.
+ * `next dev` and tests still fall back to `DEV_RESET_CODE` when the env is unset.
+ */
+export function checkResetCode(code: string): ResetCodeCheck {
   const configured = dynamicEnv("ADMIN_RESET_CODE");
   const fromEnv = configured ? normalizeSecret(configured) : "";
   const devOk = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
-  const expected = fromEnv || (devOk ? DEV_RESET_CODE : "");
   const given = normalizeSecret(code);
-  if (!expected) {
-    sameText(given, DEV_RESET_CODE);
-    return false;
+  if (!fromEnv) {
+    if (!devOk) {
+      sameText(given, DEV_RESET_CODE);
+      return "missing";
+    }
+    return sameText(given, DEV_RESET_CODE) ? "accepted" : "rejected";
   }
-  return sameText(given, expected);
+  return sameText(given, fromEnv) ? "accepted" : "rejected";
+}
+
+export function verifyResetCode(code: string) {
+  return checkResetCode(code) === "accepted";
+}
+
+export function resetCodeError(status: Exclude<ResetCodeCheck, "accepted">) {
+  if (status === "missing") return hostMissingSettingsMessage(["ADMIN_RESET_CODE"]);
+  return "Неверное кодовое слово";
+}
+
+/**
+ * Owner refusal stays «Нужен вход» even when the code word is also unset.
+ * A missing `ADMIN_RESET_CODE` is reported only after the owner check has passed.
+ */
+export function credentialChangeError(input: {
+  reason: "owner" | "code";
+  status: 401 | 403;
+  codeStatus: ResetCodeCheck;
+}) {
+  if (input.reason === "owner") {
+    return { error: "Нужен вход", status: input.status, countFailure: false };
+  }
+  if (input.codeStatus === "missing") {
+    return { error: resetCodeError("missing"), status: 503 as const, countFailure: false };
+  }
+  return { error: resetCodeError("rejected"), status: 401 as const, countFailure: true };
 }

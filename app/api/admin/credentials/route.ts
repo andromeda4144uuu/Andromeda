@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { verifyResetCode } from "@/lib/admin-password";
+import { checkResetCode, credentialChangeError } from "@/lib/admin-password";
 import { saveAdminCredentials } from "@/lib/admin-credentials";
 import { lookupStoredOwner } from "@/lib/admin-owner";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/admin-session";
@@ -36,20 +36,26 @@ export async function POST(request: Request) {
   const actor = loginActorKey(request, "credential-reset");
   if (await loginBlocked(actor)) return noStore({ error: "Слишком много попыток. Подождите 15 минут." }, 429);
 
+  const codeStatus = checkResetCode(code);
   const stored = await lookupStoredOwner();
   const decision = authorizeCredentialChange({
     deployed: identityHostIsDeployed(),
     ownerKnown: stored.ok,
     ownerId: stored.ok ? stored.ownerId : null,
     identity: viewer,
-    codeAccepted: code.length <= 200 && verifyResetCode(code),
+    codeAccepted: code.length <= 200 && codeStatus === "accepted",
   });
   if (!decision.allow) {
-    if (decision.reason === "code") {
-      await noteLoginFailure(actor);
-      return noStore({ error: "Неверное кодовое слово" }, 401);
+    const failure = credentialChangeError({
+      reason: decision.reason,
+      status: decision.status,
+      codeStatus,
+    });
+    if (failure.countFailure) await noteLoginFailure(actor);
+    else if (codeStatus === "missing" && decision.reason === "code") {
+      console.error("admin credentials: host is missing ADMIN_RESET_CODE");
     }
-    return noStore({ error: "Нужен вход" }, decision.status);
+    return noStore({ error: failure.error }, failure.status);
   }
 
   try {
