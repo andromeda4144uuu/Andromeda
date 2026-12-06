@@ -5,6 +5,7 @@ import { PageLoader } from "@/components/PageLoader";
 import { RoutePrefetch } from "@/components/RoutePrefetch";
 import { SiteShell } from "@/components/SiteShell";
 import "./globals.css";
+import Script from 'next/script';
 
 const onest = Onest({
   subsets: ["latin", "cyrillic"],
@@ -44,6 +45,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preload" href="/loader/wheel-dark.webp" as="image" fetchPriority="high" />
       </head>
       <body className="min-h-full bg-[#0A0A0A] font-body text-white" data-artboard="true">
+        
+                <Script id="yandex-metrica" strategy="afterInteractive">
+                  {`
+                    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+                    m[i].l=1*new Date();
+                    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+                    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+                    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+        
+                    ym(114909254, "init", {
+                      clickmap: true,
+                      trackLinks: true,
+                      accurateTrackBounce: true,
+                      webvisor: true
+                    });
+                  `}
+                </Script>
+        
         <script
           dangerouslySetInnerHTML={{
             __html:
