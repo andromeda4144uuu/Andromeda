@@ -192,13 +192,13 @@ async function readStoreFromDb(): Promise<SiteStore> {
 async function writeStoreToDb(store: SiteStore) {
   await withSqlClient(async (query) => {
     await query(
-      `insert into site_content (id, payload, updated_at) values ('published', $1::jsonb, now())
-       on conflict (id) do update set payload = excluded.payload, updated_at = now()`,
+      `insert into site_content (id, payload, updated_at) values ('published', ?, now())
+       on duplicate key update payload = values(payload), updated_at = now()`,
       [JSON.stringify(store.published)],
     );
     await query(
-      `insert into site_content (id, payload, updated_at) values ('draft', $1::jsonb, now())
-       on conflict (id) do update set payload = excluded.payload, updated_at = now()`,
+      `insert into site_content (id, payload, updated_at) values ('draft', ?, now())
+       on duplicate key update payload = values(payload), updated_at = now()`,
       [JSON.stringify(store.draft)],
     );
   });
@@ -217,7 +217,7 @@ export async function readStore(): Promise<SiteStore> {
     try {
       return await readStoreFromDb();
     } catch (error) {
-      // Publish/build may set DATABASE_URL before Postgres accepts connections,
+      // Publish/build may set DATABASE_URL before the database accepts connections,
       // or before migrations created site_content. Fall back to the file mirror.
       const message = error instanceof Error ? error.message : String(error);
       console.warn(`site-store: database read failed, using file mirror: ${message}`);
@@ -270,5 +270,5 @@ export function updateStore(mutate: (store: SiteStore) => void) {
 }
 
 export function storageMode() {
-  return hasDatabase() ? "postgres" : "file";
+  return hasDatabase() ? "mysql" : "file";
 }

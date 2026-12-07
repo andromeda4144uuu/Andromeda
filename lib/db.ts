@@ -1,39 +1,42 @@
-import pg from "pg";
+import mysql from "mysql2/promise";
+import type { Pool } from "mysql2/promise";
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-
-let pool: pg.Pool | undefined;
+let pool: Pool | null = null;
 
 export function hasDatabase() {
-  return databaseUrl !== "";
+  return Boolean(
+    process.env.MYSQL_HOST && process.env.MYSQL_USER && process.env.MYSQL_DBNAME,
+  );
 }
 
-function getPool() {
-  if (!hasDatabase()) throw new Error("DATABASE_URL is not set");
-  pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+function getPool(): Pool {
+  if (!pool) {
+    pool = mysql.createPool({
+      host: process.env.MYSQL_HOST,
+      port: Number(process.env.MYSQL_PORT ?? 3306),
+      user: process.env.MYSQL_USER,
+      password: process.env.MYSQL_PASSWORD,
+      database: process.env.MYSQL_DBNAME,
+      ssl: { rejectUnauthorized: false },
+      connectionLimit: 5,
+    });
+  }
   return pool;
 }
 
-export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
-  return (await getPool().query(text, params)).rows as T[];
+export async function sql<T = unknown>(query: string, params: unknown[] = []): Promise<T[]> {
+  const [rows] = await getPool().query(query, params);
+  return rows as T[];
 }
 
-/** One transaction, so a throttle read and write share a row lock. */
-export async function withSqlClient<T>(
-  run: (query: <R = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<R[]>) => Promise<T>,
-): Promise<T> {
-  const client = await getPool().connect();
-  const query = async <R = Record<string, unknown>>(text: string, params: unknown[] = []) =>
-    (await client.query(text, params)).rows as R[];
+export async function withSqlClient(
+  run: (query: (q: string, p?: unknown[]) => Promise<unknown>) => Promise<void>,
+) {
+  const conn = await getPool().getConnection();
   try {
-    await client.query("begin");
-    const result = await run(query);
-    await client.query("commit");
-    return result;
-  } catch (error) {
-    await client.query("rollback");
-    throw error;
+    const query = (q: string, p: unknown[] = []) => conn.query(q, p);
+    await run(query);
   } finally {
-    client.release();
+    conn.release();
   }
 }
