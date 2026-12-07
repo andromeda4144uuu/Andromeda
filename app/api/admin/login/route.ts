@@ -6,7 +6,6 @@ import { createSessionToken, SESSION_COOKIE, sessionCookieOptions } from "@/lib/
 import { gateViewer } from "@/lib/content-viewer";
 import { isSafeOwnerId } from "@/lib/content-viewer-policy";
 import { readBoundedJson } from "@/lib/request-body";
-import { seedAdminIfNeeded } from "@/lib/admin-credentials";
 import {
   acceptsJson,
   loginActorKey,
@@ -32,12 +31,6 @@ export async function POST(request: Request) {
     password = typeof record.password === "string" ? record.password : "";
   }
 
-  await seedAdminIfNeeded().catch(console.error);
-  const configuration = await loginConfiguration();
-  if (!configuration.ok) {
-    console.error(`admin login: host is missing ${configuration.missing.join(", ")}`);
-    return noStore({ error: hostMissingSettingsMessage(configuration.missing) }, 503);
-  }
 
   const actor = loginActorKey(request, username);
   if (await loginBlocked(actor)) return noStore({ error: "Слишком много попыток. Подождите 15 минут." }, 429);

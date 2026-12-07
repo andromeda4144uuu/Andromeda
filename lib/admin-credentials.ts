@@ -103,40 +103,6 @@ async function writeDb(record: StoredCredentials) {
   );
 }
 
-// ВРЕМЕННЫЙ БЛОК ДЛЯ ПЕРВОГО ЗАПУСКА: если в базе пусто, запишем локальные хэши.
-// Удалить после успешного входа в админку!
-const HARDCODED_ADMIN = {
-  username: '736a120e9a920904891d7f128297bbb2c220a939a991e36dfb3e1b4440f337f2',
-  salt: '3b48ac125ff88a639c96048c5acb14f4',
-  hashHex: '2381f4b42ab9c26ef3d2de39c93cb403259b6d5eac6802a052ad1777e5e47aed392f4f6b7ffd20ea802b4759780fbd6fa102339fe99b851b10e94fa1d82b8c4a',
-  updatedAt: Date.now(),
-};
-
-export async function seedAdminIfNeeded() {
-  if (!databaseEnabled()) return;
-  const existing = await readDb().catch(() => null);
-  if (existing) return;
-  if (HARDCODED_ADMIN.username === 'ВСТАВЬ_СЮДА_usernameHash') {
-    console.warn('Хардкод не заполнен: вставь хэши из data/admin-credentials.json в HARDCODED_ADMIN');
-    return;
-  }
-  try {
-    await writeDb(HARDCODED_ADMIN);
-    console.log('Администратор успешно засеян в базу из хардкода!');
-  } catch (e) {
-    console.error('Не удалось засеять админа:', e);
-  }
-}
-
-// ЕЩЁ ОДИН ВРЕМЕННЫЙ ЭКСПОРТ: принудительно перезаписывает учётку в базе.
-// Удалить вместе с HARDCODED_ADMIN после успешного входа!
-export async function seedAdminNow() {
-  if (!databaseEnabled()) throw new Error("База данных недоступна");
-  await writeDb(HARDCODED_ADMIN);
-  return true;
-}
-
-
 
 function newer(left: StoredCredentials | null, right: StoredCredentials | null) {
   if (!left) return right;
