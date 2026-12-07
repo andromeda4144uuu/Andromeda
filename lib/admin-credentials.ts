@@ -128,6 +128,15 @@ export async function seedAdminIfNeeded() {
   }
 }
 
+// ЕЩЁ ОДИН ВРЕМЕННЫЙ ЭКСПОРТ: принудительно перезаписывает учётку в базе.
+// Удалить вместе с HARDCODED_ADMIN после успешного входа!
+export async function seedAdminNow() {
+  if (!databaseEnabled()) throw new Error("База данных недоступна");
+  await writeDb(HARDCODED_ADMIN);
+  return true;
+}
+
+
 
 function newer(left: StoredCredentials | null, right: StoredCredentials | null) {
   if (!left) return right;
