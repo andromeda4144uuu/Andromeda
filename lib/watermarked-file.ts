@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { stat, readFile, mkdir } from "node:fs/promises";
+import { stat, readFile, mkdir, copyFile } from "node:fs/promises";
 import path from "node:path";
 import { ensureUploadOnDisk, isUploadName } from "@/lib/site-media";
 
@@ -19,7 +19,7 @@ export function resolvePublicImage(parts: string[]): string | null {
   return file;
 }
 
-/** Resolve a public image path, hydrating /uploads from Postgres when needed. */
+/** Resolve a public image path, hydrating /uploads from the database when needed. */
 export async function resolvePublicImageAsync(parts: string[]): Promise<string | null> {
   const file = resolvePublicImage(parts);
   if (!file) return null;
@@ -83,7 +83,20 @@ export async function watermarkedFile(source: string): Promise<string> {
   const existing = pending.get(dest);
   if (existing) return existing;
 
-  const job = render(source, dest).then(() => dest);
+  const job = (async () => {
+    try {
+      await render(source, dest);
+    } catch (error) {
+      console.warn("Водяной знак пропущен — python3 недоступен, отдаю оригинал:", error);
+      try {
+        await copyFile(source, dest);
+      } catch (copyError) {
+        console.error("Не удалось скопировать оригинал в кэш:", copyError);
+        return source; // крайний случай: отдаём исходный файл как есть
+      }
+    }
+    return dest;
+  })();
   pending.set(dest, job);
   try {
     return await job;
