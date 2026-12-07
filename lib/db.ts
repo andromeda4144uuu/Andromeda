@@ -3,6 +3,8 @@ import type { Pool } from "mysql2/promise";
 
 let pool: Pool | null = null;
 
+export type QueryFn = <T = unknown>(query: string, params?: unknown[]) => Promise<T[]>;
+
 export function hasDatabase() {
   return Boolean(
     process.env.MYSQL_HOST && process.env.MYSQL_USER && process.env.MYSQL_DBNAME,
@@ -29,13 +31,16 @@ export async function sql<T = unknown>(query: string, params: unknown[] = []): P
   return rows as T[];
 }
 
-export async function withSqlClient(
-  run: (query: (q: string, p?: unknown[]) => Promise<unknown>) => Promise<void>,
-) {
+export async function withSqlClient<R>(
+  run: (query: QueryFn) => Promise<R>,
+): Promise<R> {
   const conn = await getPool().getConnection();
   try {
-    const query = (q: string, p: unknown[] = []) => conn.query(q, p);
-    await run(query);
+    const query = (async <T = unknown>(q: string, p: unknown[] = []) => {
+      const [rows] = await conn.query(q, p);
+      return rows as unknown as T[];
+    }) as QueryFn;
+    return await run(query);
   } finally {
     conn.release();
   }
