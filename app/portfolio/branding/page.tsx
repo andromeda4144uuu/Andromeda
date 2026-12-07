@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PortfolioCategoryPage, type ProjectPhoto } from "@/components/PortfolioCategoryPage";
 import { findPortfolioCategory } from "@/lib/portfolio-categories";
 
-const pageLead = "Разработка логотипов, фирменного стиля и айдентики\nдля разных индустрий";
+const pageLead = "Разработка логотипов, фирменного стиля и айдентики для разных индустрий";
 
 const biodexaPopupPhotos: ProjectPhoto[] = [
   { src: "/photos/branding/biodexa/popup/01.webp", alt: "Логотип Biodexa на синем фоне" },
