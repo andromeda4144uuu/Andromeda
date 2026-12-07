@@ -37,9 +37,11 @@ export async function saveUpload(name: string, bytes: Uint8Array, contentType: s
       ? async () => {
           await sql(
             `insert into site_uploads (name, content_type, bytes, updated_at)
-             values ($1, $2, $3, now())
-             on conflict (name) do update
-             set content_type = excluded.content_type, bytes = excluded.bytes, updated_at = now()`,
+             values (?, ?, ?, now())
+             on duplicate key update
+             content_type = values(content_type),
+             bytes = values(bytes),
+             updated_at = now()`,
             [name, contentType, Buffer.from(bytes)],
           );
         }
@@ -58,7 +60,7 @@ export async function readUploadBytes(name: string): Promise<{ bytes: Buffer; co
   }
   if (!hasDatabase()) return null;
   const rows = await sql<{ content_type: string; bytes: Buffer }>(
-    "select content_type, bytes from site_uploads where name = $1",
+    "select content_type, bytes from site_uploads where name = ?",
     [name],
   );
   const row = rows[0];
@@ -67,7 +69,7 @@ export async function readUploadBytes(name: string): Promise<{ bytes: Buffer; co
     await mkdir(uploadsDir(), { recursive: true });
     await writeFile(file, row.bytes, { mode: 0o644 });
   } catch {
-    // A read-only published disk still serves the bytes from Postgres.
+    // A read-only published disk still serves the bytes from the database.
   }
   return { bytes: row.bytes, contentType: contentTypeForName(name) };
 }
