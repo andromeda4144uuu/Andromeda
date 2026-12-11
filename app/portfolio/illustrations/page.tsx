@@ -5,6 +5,8 @@ import { findPortfolioCategory } from "@/lib/portfolio-categories";
 
 const pageLead = "Забавные и серьезные иллюстрации и портреты в дизайне";
 
+
+
 const birthdayPhotos: ProjectPhoto[] = [
   { src: "/photos/illustrations/birthday/01.webp", alt: "Открытка «Твой очередной день рождения» с драконом" },
   { src: "/photos/illustrations/birthday/02.webp", alt: "Разворот открытки «С Днём Рождения!»" },
@@ -113,9 +115,9 @@ const birthdayPopupSlides: PopupSlide[] = [
 
 const category = findPortfolioCategory("illustrations")!;
 
-export const metadata: Metadata = {
-  title: `${category.label} — Портфолио`,
-  description: pageLead,
+export const metadata = {
+  title: 'Иллюстрации | Andromeda Design',
+  description: 'Забавные и серьезные иллюстрации в дизайне. А еще портреты и скетчи. Реальные кейсы Валерии в Санкт-Петербурге.',
 };
 
 function headsFrame(index: number, alt: string, size: readonly [number, number]): ProjectPhoto {

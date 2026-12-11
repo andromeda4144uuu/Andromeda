@@ -4,6 +4,8 @@ import { findPortfolioCategory } from "@/lib/portfolio-categories";
 
 const pageLead = "Особые и интересные печатные макеты разных форматов";
 
+
+
 const neuroPopupPhotos: ProjectPhoto[] = [
   { src: "/photos/print/neuro/popup/01.webp", alt: "Текст о комиксе для аэроэкспресса" },
   { src: "/photos/print/neuro/popup/02.webp", alt: "Обложка «Как Баба Яга и студенты ВИШ спасли лес»" },
@@ -68,9 +70,9 @@ const strangerPhotos: ProjectPhoto[] = [
 
 const category = findPortfolioCategory("print")!;
 
-export const metadata: Metadata = {
-  title: `${category.label} — Портфолио`,
-  description: pageLead,
+export const metadata = {
+  title: 'Полиграфия | Andromeda Design',
+  description: 'Особые и интересные печатные макеты разных форм и форматов. Реальные кейсы Валерии в Санкт-Петербурге.',
 };
 
 export default function PrintPage() {

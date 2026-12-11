@@ -5,7 +5,6 @@ import { PageLoader } from "@/components/PageLoader";
 import { RoutePrefetch } from "@/components/RoutePrefetch";
 import { SiteShell } from "@/components/SiteShell";
 import "./globals.css";
-import Script from 'next/script';
 
 const onest = Onest({
   subsets: ["latin", "cyrillic"],
@@ -21,9 +20,22 @@ const cyGrotesk = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Andromeda Design",
-  description: "Личное портфолио",
+  metadataBase: new URL("https://andromeda-design.ru"),
+  title: {
+    default: "Andromeda Design | Дизайн в Санкт-Петербурге",
+    template: "%s | Andromeda Design",
+  },
+  description:
+    "Портфолио Andromeda: брендинг, digital, иллюстрации, упаковка, фотокниги и полиграфия.",
+  openGraph: {
+    title: "Andromeda Design",
+    description: "Портфолио дизайнера в Санкт-Петербурге.",
+    images: ["/icon.png"],
+    locale: "ru_RU",
+    siteName: "Andromeda Design",
+  },
 };
+;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -32,7 +44,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="ru"
@@ -45,24 +57,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preload" href="/loader/wheel-dark.webp" as="image" fetchPriority="high" />
       </head>
       <body className="min-h-full bg-[#0A0A0A] font-body text-white" data-artboard="true">
-        
-                <Script id="yandex-metrica" strategy="afterInteractive">
-                  {`
-                    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-                    m[i].l=1*new Date();
-                    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-                    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-                    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-        
-                    ym(114909254, "init", {
-                      clickmap: true,
-                      trackLinks: true,
-                      accurateTrackBounce: true,
-                      webvisor: true
-                    });
-                  `}
-                </Script>
-        
         <script
           dangerouslySetInnerHTML={{
             __html:
@@ -76,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              '(function(){var root=document.documentElement;if(root.dataset.layout==="fluid"||root.dataset.scale!=="transform")return;var s=parseFloat(getComputedStyle(root).getPropertyValue("--page-scale"))||1;function fit(inner,outer){if(inner&&outer)outer.style.height=(inner.offsetHeight*s)+"px";}fit(document.querySelector(".header-artboard"),document.querySelector(".header-scale"));fit(document.querySelector(".pb-sheet"),document.querySelector(".pb-scale"));fit(document.querySelector(".page-shell"),document.querySelector(".page-scale"));})();',
+              '(function(){var root=document.documentElement;if(root.dataset.layout==="fluid"){var lower=document.querySelector(".lower");var software=document.querySelector("#software");if(lower&&software)root.style.setProperty("--software-from-lower",(software.getBoundingClientRect().top-lower.getBoundingClientRect().top)+"px");}if(root.dataset.layout==="fluid"||root.dataset.scale!=="transform")return;var s=parseFloat(getComputedStyle(root).getPropertyValue("--page-scale"))||1;function fit(inner,outer){if(inner&&outer)outer.style.height=(inner.offsetHeight*s)+"px";}fit(document.querySelector(".header-artboard"),document.querySelector(".header-scale"));fit(document.querySelector(".pb-sheet"),document.querySelector(".pb-scale"));fit(document.querySelector(".page-shell"),document.querySelector(".page-scale"));})();',
           }}
         />
       </body>

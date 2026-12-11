@@ -183,7 +183,10 @@ function ToolCard({ name, level, icon }: { name: string; level: string; icon: st
           <EditableText id={`tool.${icon}.name`} fallback={name} hanging={false} />
         </h3>
         <p className="tool-card__level">
-          <EditableText id="tool.levelLabel" fallback="Уровень владения:" hanging={false} />
+          <span className="tool-level-full">
+            <EditableText id="tool.levelLabel" fallback="Уровень владения:" hanging={false} />
+          </span>
+          <span className="tool-level-short">Уровень</span>
           <br />
           <EditableText id={`tool.${icon}.level`} fallback={level} hanging={false} />
         </p>

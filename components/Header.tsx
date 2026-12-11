@@ -138,7 +138,12 @@ function ContactCopyButton() {
         <span className={`header-contact-roll${emailOn ? " is-email" : ""}`}>
           <span className="header-contact-roll__track">
             <span className="header-contact-long">
-              <EditableText id="cta.contact" fallback="Связаться напрямую" hanging={false} />
+              <span className="header-contact-full">
+                <EditableText id="cta.contact" fallback="Связаться напрямую" hanging={false} />
+              </span>
+              <span className="header-contact-brief">
+                <EditableText id="cta.contactShort" fallback="Связаться" hanging={false} />
+              </span>
             </span>
             <span className="header-contact-mail">{contactEmail}</span>
           </span>

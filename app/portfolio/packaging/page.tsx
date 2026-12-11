@@ -4,6 +4,8 @@ import { findPortfolioCategory } from "@/lib/portfolio-categories";
 
 const pageLead = "Проекты, сконцентрированные на упаковке\n— от концепта до результата";
 
+
+
 const primaPopupPhotos: ProjectPhoto[] = [
   { src: "/photos/packaging/prima/popup/01.webp", alt: "Банки Prima Kids и лаванда с логотипом" },
   { src: "/photos/packaging/prima/popup/02.webp", alt: "Текст о бренде Prima и банка для детей" },
@@ -43,9 +45,9 @@ const iceCroPhotos: ProjectPhoto[] = [
 
 const category = findPortfolioCategory("packaging")!;
 
-export const metadata: Metadata = {
-  title: `${category.label} — Портфолио`,
-  description: pageLead,
+export const metadata = {
+  title: 'Дизайн упаковки | Andromeda Design',
+  description: 'Проекты, сконцентрированные на упаковке — от концепта до результата. Реальные кейсы Валерии в Санкт-Петербурге.',
 };
 
 export default function PackagingPage() {

@@ -271,17 +271,34 @@ html[data-scale="transform"] .pb-sheet {
   display: inline;
 }
 
-@media (min-width: 640px) {
-  .header-actions {
-    gap: 16px;
+.header-contact-brief {
+  display: none;
+}
+
+/* Under 400px the button keeps the roll, but the first line is only «Связаться». */
+@media (max-width: 399px) {
+  .header-contact-full {
+    display: none;
   }
 
+  .header-contact-brief {
+    display: inline;
+  }
+}
+
+@media (min-width: 380px) {
   .header-contact-roll {
     display: block;
   }
 
   .header-contact-short {
     display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .header-actions {
+    gap: 16px;
   }
 }
 
@@ -422,7 +439,6 @@ html[data-layout="fluid"] .contact-copied {
 
 @media (prefers-reduced-motion: reduce) {
   .header-contact-roll__track,
-  .together-contact-roll__track,
   .contact-copied,
   .contact-copied.is-in,
   .contact-copied.is-out,
@@ -718,39 +734,6 @@ body[data-artboard] .section-frame {
 
 .together-button--ghost {
   border: 1px solid #ffffff;
-}
-
-button.together-button {
-  margin: 0;
-  padding: 0;
-  appearance: none;
-  background: transparent;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.together-contact-roll {
-  display: block;
-  height: 1.2em;
-  overflow: hidden;
-  line-height: 1.2em;
-}
-
-.together-contact-roll__track {
-  display: block;
-  transition: transform 540ms cubic-bezier(0.45, 0.05, 0.2, 1);
-}
-
-.together-contact-roll.is-email .together-contact-roll__track {
-  transform: translateY(-1.2em);
-}
-
-.together-contact-long,
-.together-contact-mail {
-  display: block;
-  height: 1.2em;
-  line-height: 1.2em;
-  white-space: nowrap;
 }
 
 .together-button--fill {
@@ -1928,7 +1911,7 @@ html:not([data-layout="fluid"]) .status-footer__meta {
 
 .pb-watch {
   width: 538px;
-  margin-top: auto;
+  margin-top: 30px;
   align-self: flex-start;
 }
 
@@ -1938,7 +1921,7 @@ html:not([data-layout="fluid"]) .status-footer__meta {
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
-  margin-top: auto;
+  margin-top: 30px;
 }
 
 .pb-actions .pb-watch {
@@ -3344,6 +3327,20 @@ html[data-layout="fluid"] .lower-oval {
   object-position: center;
 }
 
+/* The semicircular line between «16+ ЛЕТ.» and its note sits too high under 415px. */
+@media (max-width: 414px) {
+  html[data-layout="fluid"] .lower-oval {
+    top: calc(46vw + 24px);
+  }
+}
+
+/* Under 400px the same line still sits 30px too high, so add that on top of the 24px shift. */
+@media (max-width: 399px) {
+  html[data-layout="fluid"] .lower-oval {
+    top: calc(46vw + 54px);
+  }
+}
+
 html[data-layout="fluid"] #portfolio {
   margin-top: 58vw;
 }
@@ -3467,7 +3464,7 @@ html[data-layout="fluid"] .portfolio-grid {
     content: "";
     position: absolute;
     z-index: 0;
-    bottom: -4%;
+    bottom: calc(-4% + 24px);
     left: 50%;
     width: 360%;
     height: 128%;
@@ -3633,6 +3630,20 @@ html[data-layout="fluid"] .tool-card__name {
 
 html[data-layout="fluid"] .tool-card__level {
   margin-top: 3px;
+}
+
+.tool-level-short {
+  display: none;
+}
+
+@media (max-width: 392px) {
+  html[data-layout="fluid"] .tool-level-full {
+    display: none;
+  }
+
+  html[data-layout="fluid"] .tool-level-short {
+    display: inline;
+  }
 }
 
 html[data-layout="fluid"] .together {
@@ -3801,6 +3812,36 @@ html[data-layout="fluid"] .hero-header.is-fitted .header-button--ghost {
   html[data-layout="fluid"] .hero-header.is-fitted .header-button {
     padding-inline: 4px;
     font-size: 10px;
+  }
+}
+
+/* 420–449px: the oval's lower band sits on the AI line. Repaint that
+   band 30px higher inside the software block. The years arc keeps the
+   shared oval. translate on .reveal makes #software the containing
+   block, so --software-from-lower (set in artboard-fit) brings the
+   copy back onto the oval. */
+@media (min-width: 420px) and (max-width: 449px) {
+  html[data-layout="fluid"] #software {
+    background: #0a0a0a;
+    overflow: hidden;
+  }
+
+  html[data-layout="fluid"] #software .section-frame {
+    position: relative;
+    z-index: 1;
+  }
+
+  html[data-layout="fluid"] #software::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: calc(46vw - 30px - var(--software-from-lower, 0px));
+    left: 50%;
+    width: 360%;
+    aspect-ratio: 1800 / 2396;
+    transform: translateX(-50%);
+    background: url("/bg-oval.webp") center / 100% 100% no-repeat;
+    pointer-events: none;
   }
 }
 
@@ -4065,7 +4106,7 @@ html[data-layout="fluid"] .pb-copy {
 
 html[data-layout="fluid"] .pb-actions {
   order: 4;
-  margin-top: 22px;
+  margin-top: 30px;
 }
 
 html[data-layout="fluid"] .pb-project .admin-tools {
@@ -4087,6 +4128,7 @@ html[data-layout="fluid"] .pb-shot-small {
 
 html[data-layout="fluid"] .pb-popup-stack {
   width: min(920px, calc(100vw - 24px));
+  margin-top: 35px;
 }
 
 html[data-layout="fluid"] .pb-popup-next {
@@ -4280,6 +4322,15 @@ body:has(.about-page) {
   min-height: calc(716px / 1.25);
 }
 
+.about-design-block .pb-actions,
+.about-design-block .pb-watch {
+  margin-top: auto;
+}
+
+.about-design-block .pb-actions .pb-watch {
+  margin-top: 0;
+}
+
 /*
   Process block: photobooks type metrics (64/64, 24/24, mt 26, p+p 38, #9397a2)
   but full content width (not the 538px left column).
@@ -4439,6 +4490,10 @@ html[data-layout="fluid"] .about-process-copy {
 
 html[data-layout="fluid"] .about-process-block {
   margin-top: 48vw;
+}
+
+html[data-layout="fluid"] .about-design-block .pb-actions {
+  margin-top: 22px;
 }
 
 /* Paragraph size and the gap under a heading match photobooks mobile .pb-copy. */

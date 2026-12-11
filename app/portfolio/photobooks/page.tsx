@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { PortfolioCategoryPage, type ProjectPhoto } from "@/components/PortfolioCategoryPage";
 import { findPortfolioCategory } from "@/lib/portfolio-categories";
 
+
+
 const boxPhoto: ProjectPhoto = {
   src: "/photos/vypusk/box.webp",
   alt: "Стопки выпускных фотокниг в коробке",
@@ -283,10 +285,9 @@ const twentyPopupPhotos: ProjectPhoto[] = [
 
 const category = findPortfolioCategory("photobooks")!;
 
-export const metadata: Metadata = {
-  title: `${category.label} — Портфолио`,
-  description:
-    "Новый особый формат альбома с фотографиями, который не только показывает, но и рассказывает историю.",
+export const metadata = {
+  title: 'Дизайн фотокниги | Andromeda Design',
+  description: 'Новый особый формат альбома, который не только показывает, но и рассказывает историю. Реальные кейсы Валерии в Санкт-Петербурге.',
 };
 
 export default function PhotobooksPage() {

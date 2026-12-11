@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PortfolioCategoryPage, type ProjectPhoto } from "@/components/PortfolioCategoryPage";
 import { findPortfolioCategory } from "@/lib/portfolio-categories";
 
+
 const pageLead = "Разработка логотипов, фирменного стиля и айдентики для разных индустрий";
 
 const biodexaPopupPhotos: ProjectPhoto[] = [
@@ -115,10 +116,11 @@ const freedomPhotos: ProjectPhoto[] = [
 
 const category = findPortfolioCategory("branding")!;
 
-export const metadata: Metadata = {
-  title: `${category.label} — Портфолио`,
-  description: pageLead,
+export const metadata = {
+  title: 'Айдентика | Andromeda Design',
+  description: 'Разработка логотипов, фирменного стиля и айдентики для бизнеса. Реальные кейсы Валерии в Санкт-Петербурге.',
 };
+
 
 export default function BrandingPage() {
   return (

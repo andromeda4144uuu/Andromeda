@@ -13,6 +13,8 @@ function jumpFrame(n: number, alt: string, width: number, height: number, animat
   };
 }
 
+
+
 const jumpPopupSlides: PopupSlide[] = [
   jumpFrame(1, "Горка конфет Jump Bio", 1500, 980),
   [
@@ -233,10 +235,9 @@ const vitaminPhotos: ProjectPhoto[] = [
 
 const category = findPortfolioCategory("digital")!;
 
-export const metadata: Metadata = {
-  title: `${category.label} — Портфолио`,
-  description:
-    "Новый особый формат альбома с фотографиями, который не только показывает, но и рассказывает историю.",
+export const metadata = {
+  title: 'Digital дизайн | Andromeda Design',
+  description: 'Онлайн проекты для диджитал платформ: e-commerce, SMM и презентации. Реальные кейсы Валерии в Санкт-Петербурге.',
 };
 
 export default function DigitalPage() {
